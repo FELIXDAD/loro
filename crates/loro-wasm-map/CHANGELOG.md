@@ -1,5 +1,18 @@
 # loro-crdt-map
 
+## 1.21.2
+
+### Patch Changes
+
+- da192eb: Fix `toJSON()` on individual small containers taking time proportional to the whole document once encoded state exceeds 1 MiB (#1434), and prevent read-only handler queries such as `LoroTree.getNodes()` from marking flushed containers dirty.
+- ad8a3e2: Fix an O(N) per-round DAG walk regression in `_find_meet_and_mode` during concurrent bidirectional syncs by terminating the walk as soon as either side has no remaining entries in the queue.
+- ed1fbc0: Release unused history, snapshot buffers, undo provenance/remaps, and ephemeral state sooner. Prevent cycles when inserting detached containers, harden WASM JS/Proxy boundary reads and undo callback cleanup, and fix `PackedText` source compaction.
+
+  Notes on `EphemeralStore` and `Awareness` lifecycle:
+
+  - `EphemeralStoreWasm` now exposes `hasEntries()` (including deletion tombstones awaiting expiration), and `loro.js` aligns `isEmpty()` with `loro-crdt` to check live visible entries only.
+  - `Awareness` and `EphemeralStore` wrappers now own freeing their underlying `inner` handle and support `destroy()`, `free()`, and `[Symbol.dispose]()`; callers should dispose the wrapper rather than freeing `wrapper.inner` directly.
+
 ## 1.21.1
 
 ### Patch Changes
